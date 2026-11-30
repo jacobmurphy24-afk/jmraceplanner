@@ -104,7 +104,10 @@
   };
 
   // --- Connection ---
-  G.key = function () { try { return localStorage.getItem(storeKey(KEY)) || ''; } catch (e) { return ''; } };
+  // A key never contains spaces, but one pasted from an email or note can pick up spaces, line breaks or
+  // invisible characters. Garmin then can't read the header at all and answers 400 "Authentication missing".
+  function cleanKey(k) { return String(k || '').replace(/[\s ​-‍⁠﻿]+/g, ''); }
+  G.key = function () { try { return cleanKey(localStorage.getItem(storeKey(KEY))); } catch (e) { return ''; } };
   G.connected = function () { return !!G.key(); };
   // The personal API key is for each person's own data, so connecting one is only offered to the
   // accounts that existed before this cut-off (the site's developers); everyone else uploads an export.
@@ -118,6 +121,7 @@
     return fetch(RELAY + '/personalapitoken-service/personal-api/personal-api-key/token', { method: 'POST', headers: { Accept: '*/*', Authorization: 'ApiKey ' + G.key() } })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) throw new Error('Garmin didn’t accept that API key. Check it was copied in full and hasn’t expired or been deleted.');
+        if (r.status === 400) throw new Error('Garmin couldn’t read the saved API key. Disconnect Garmin in Analysis and connect again, pasting only the key itself.');
         if (!r.ok) throw new Error('Garmin returned an error (' + r.status + '). Try again in a minute.');
         return r.text();
       }).then(function (body) {
@@ -143,7 +147,7 @@
   }
   G.connect = function (key) {
     if (!G.apiAllowed()) return Promise.reject(new Error('Connecting with an API key isn’t available. Upload your data export instead.'));
-    key = key.trim();
+    key = cleanKey(key);
     if (key.length < 10) return Promise.reject(new Error('That doesn’t look like a complete API key.'));
     localStorage.setItem(storeKey(KEY), key); localStorage.removeItem(storeKey(TOKEN));
     return token(true).catch(function (e) { localStorage.removeItem(storeKey(KEY)); throw e; });
