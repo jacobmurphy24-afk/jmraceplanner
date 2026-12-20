@@ -113,12 +113,86 @@ const S = [
   ['str-mobility', 'Strength', 'Mobility and core', 'Recovery', 1, 'BDST', 25, 8, 'Hip, ankle and thoracic mobility 15 min · dead bug, side plank, bird dog 10 min', 'Recovery-day movement', ['recovery'], 'practice']
 ];
 
+// Plain-English wording shown to users: [steps, what it does]. Replaces the coaching shorthand in the rows above
+// (zones, mmol/L, T/I/R pace, CSS formulas). Keep the effort words (easy, threshold, marathon pace, 5K pace, % of FTP):
+// the Training Assistant reads them to turn timed steps into distances.
+const PLAIN = {
+  'run-recovery': ['20–35 min very easy, at a chatty pace, on a flat route', 'Gets blood moving to help you recover, without adding tiredness'],
+  'run-easy': ['40–70 min easy: you could hold a conversation', 'The backbone of every week: builds your aerobic engine for little cost'],
+  'run-easy-strides': ['40–50 min easy, then 6–8 × 20 s strides (fast but relaxed), walking back between each', 'Keeps your legs used to running fast during easy weeks'],
+  'run-long': ['90–150 min steady, still at a chatty pace; take on fuel every 30–40 min on runs over 90 min', 'Builds endurance so you stay strong late in a race'],
+  'run-long-progression': ['90–120 min: the first two-thirds easy, then the last 20–30 min building to marathon pace', 'Practises holding pace when your legs are tired'],
+  'run-tempo': ['15 min easy · 20 min at threshold pace (comfortably hard: a pace you could hold for about an hour) · 10 min easy', 'Raises the pace you can hold for a long time'],
+  'run-cruise': ['15 min easy · 5 × 1.6 km at threshold pace (comfortably hard), 1 min rest · 10 min easy', 'Threshold running split into chunks so the pace stays steady'],
+  'run-nor-1000': ['15 min easy · 10 × 1 km at threshold pace (comfortably hard, about half-marathon effort: never a strain), 1 min rest · 10 min easy', 'Lots of time at a strong pace while staying in control, so you recover quickly'],
+  'run-nor-400': ['15 min easy · 20 × 400 m at threshold pace (comfortably hard), 30 s rest · 10 min easy', 'Short reps at a controlled strong pace; easier on the legs than long reps'],
+  'run-nor-6min': ['15 min easy · 5 × 6 min at a controlled threshold effort (slightly easier than comfortably hard), 1 min rest · 10 min easy', 'Steady strong running you finish feeling you could do more'],
+  'run-nor-double': ['Morning: 5 × 6 min at a controlled threshold effort, 1 min rest. Evening: 10 × 1 km at threshold pace (comfortably hard), 1 min rest. Easy warm-up and cool-down for each', 'Twice the strong running in one day, each session kept in control. Only for experienced runners who already run a lot'],
+  'run-nor-hills': ['15 min easy · 20 × 200 m uphill at about 5K effort, jogging back down · 10 min easy', 'The week\u2019s harder session: power and top-end fitness with less pounding'],
+  'run-i-1600': ['15 min easy · 4 × 1.6 km at 5K pace (hard), 3–4 min jog · 10 min easy', 'Raises your top-end aerobic fitness. Keep hard reps like these to a small part of the week'],
+  'run-i-1000': ['15 min easy · 5–6 × 1 km at 5K pace (hard), jogging as long as each rep took · 10 min easy', 'Same aim as the 1.6 km reps, with shorter reps that are easier to repeat'],
+  'run-r-mix': ['15 min easy · twice through 800 m + 2 × 400 m + 4 × 200 m at mile pace (fast), full recovery between · 10 min easy', 'Speed and smooth, efficient running. Keep fast work like this to a small part of the week'],
+  'run-hills-90': ['15 min easy · 8–10 × 90 s uphill hard, jogging back down · 10 min easy', 'Builds leg strength and fitness with less impact than fast flat reps'],
+  'run-fartlek': ['10 min easy · 20 × (1 min at 10K effort, then 1 min steady) · 10 min easy', 'Mixed-pace running that keeps the \u201ceasy\u201d minutes fairly quick'],
+  'run-5k-specific': ['15 min easy · 6 × 1 km at your goal 5K pace, 2 min jog · 10 min easy', 'Practises your goal 5K pace'],
+  'run-hm-specific': ['3 km easy · 3 × 5 km at goal half-marathon pace, with 1 km at about marathon pace between · 3 km easy', 'Long reps at race pace with fairly quick recoveries, to get used to race pace'],
+  'run-mp': ['20 min easy · 2 × 25 min at goal marathon pace, 5 min easy between · 10 min easy', 'Locks in race pace, and practises fuelling while running at it'],
+  'run-canova-3x7': ['3 km easy · 3 × 7 km a little faster than marathon pace, with 1 km just slower than marathon pace between · 3 km easy', 'A classic marathon session: slightly faster than race pace, with recoveries that stay close to race pace'],
+  'run-canova-4x6': ['3 km easy · 4 × 6 km a little faster than marathon pace, 1 km steady between · 3 km easy', 'Builds the endurance to hold marathon pace'],
+  'run-canova-special': ['Morning: 3 km easy · 10 km between half-marathon and marathon pace · 10 km slightly faster · 3 km easy. Evening: 10 × 1 km at about half-marathon pace, 1 min steady between. No hard sessions for 5–7 days afterwards', 'A planned big day every 3–4 weeks (about 9, 6 and 3 weeks before a marathon) to build race-specific endurance'],
+  'run-test-30': ['15 min easy · 30 min time trial on your own, as hard as you can hold evenly · 10 min easy', 'Updates your threshold pace and heart rate so the training zones stay right'],
+  'bike-recovery': ['30–60 min very easy, spinning a light gear, no efforts', 'Helps you recover between harder days'],
+  'bike-endurance': ['1.5–3 h steady at a chatty effort (60–75% of FTP), smooth pedalling', 'Builds your aerobic base; most of the week\u2019s riding'],
+  'bike-long': ['3.5–5 h steady at a chatty effort, eating 60–90 g of carbohydrate an hour', 'Builds endurance so you can keep pushing late in long events'],
+  'bike-sprints': ['90 min steady with 8 × 10 s seated all-out sprints, 5 min easy between', 'Keeps sprint power without making you tired'],
+  'bike-tempo': ['20 min easy · 2 × 30 min at a firm, steady effort (76–87% of FTP), 5 min easy · 10 min easy', 'Builds leg endurance for long races'],
+  'bike-sweetspot': ['15 min easy · 3 × 15 min at a hard but sustainable effort (88–94% of FTP), 5 min easy · 10 min easy', 'Raises the power you can hold, without too much fatigue'],
+  'bike-2x20': ['15 min easy · 2 × 20 min at threshold (95–100% of FTP: about your best one-hour effort), 5 min easy · 10 min easy', 'Raises your FTP directly'],
+  'bike-nor-thr': ['20 min easy · 5 × 10 min at a controlled threshold effort (about 90–95% of FTP), 2 min easy · 10 min easy', 'Lots of time at a strong effort while staying in control'],
+  'bike-overunder': ['15 min easy · 3 × 9 min alternating 2 min just under threshold (95% of FTP) and 1 min just over (105%), 5 min easy · 10 min easy', 'Teaches you to recover while still riding hard, like after surges in a race'],
+  'bike-seiler-4x8': ['15 min easy · 4 × 8 min at the highest power you can hold for all four (about 105–110% of FTP), 2 min easy · 10 min easy', 'Raises top-end fitness. In a well-known study this beat shorter and longer intervals'],
+  'bike-4x4': ['15 min easy · 4 × 4 min hard (110–120% of FTP), 3 min easy · 10 min easy', 'A classic session for top-end aerobic fitness'],
+  'bike-ronnestad': ['15 min easy · 3 sets of 13 × (30 s hard, 15 s easy), 3 min easy between sets · 10 min easy', 'Short hard bursts that keep you working near your limit for longer than long reps'],
+  'bike-5x5': ['15 min easy · 5 × 5 min hard (106–115% of FTP), 2.5 min easy · 10 min easy', 'Long hard intervals for top-end aerobic fitness'],
+  'bike-lowcad': ['20 min easy · 5 × 5 min at a firm effort in a big gear (50–60 rpm), 3 min easy · 10 min easy', 'Builds leg strength on the bike'],
+  'bike-703-sim': ['30 min easy · 3 × 30 min at your 70.3 race effort (about 80–85% of FTP), 5 min easy · eat and drink as on race day', 'Rehearses race effort, riding position and fuelling'],
+  'bike-ftp-test': ['20 min warm-up with 3 × 1 min hard · 5 min easy · 20 min all-out (your FTP is about 95% of the average power) · 10 min easy', 'Updates your FTP and power zones'],
+  'swim-tech': ['400 m easy · 8 × 50 m drill then swim · 6 × 100 m steady, focusing on one thing (catch, body roll or breathing) · 200 m easy', 'Better technique is the quickest way to swim faster'],
+  'swim-aerobic': ['400 m easy · 3 × 800 m steady (a little slower than threshold pace), 30 s rest · 200 m easy', 'Builds your swimming endurance'],
+  'swim-css-ladder': ['400 m easy with drills · 3 × (100 + 200 + 300 m) at threshold pace (the fastest pace you can hold for a long swim), 10 s rest · 200 m easy', 'A staple threshold set to raise your sustainable swim pace'],
+  'swim-css-100s': ['400 m easy · 6–10 × 100 m at threshold pace, 10–15 s rest (add one each week) · 200 m easy', 'Raises your sustainable swim pace, building from 6 to 10 reps'],
+  'swim-css-500s': ['400 m easy · 4 × 500 m at threshold pace, 45 s rest · 200 m easy', 'Long threshold reps for distance and open-water races'],
+  'swim-broken-1500': ['400 m easy · 15 × 100 m just slower than threshold pace, 5–10 s rest · 200 m easy', 'Practises race rhythm for triathlon swims of 1500–1900 m'],
+  'swim-elite-3x8': ['600 m warm-up · 3 sets of 8 × 100 m: first set steady, second set at threshold pace, third set fast · 300 m easy', 'One set that builds from steady to fast'],
+  'swim-vo2': ['500 m easy · 8 × 100 m fast (4–6 s per 100 m quicker than threshold pace), 30 s rest · 200 m easy', 'Top-end swim speed and fitness'],
+  'swim-sprint': ['400 m easy · 12 × 25 m fast, 30 s rest · 300 m easy', 'Speed for race starts and buoy turns'],
+  'swim-ow': ['10 min easy · 30–40 min continuous at race effort, looking up to sight every 6–8 strokes · 5 min easy', 'Practises sighting, pacing and swimming in a wetsuit'],
+  'swim-css-test': ['400 m easy · 400 m flat out, timed · 10 min easy · 200 m flat out, timed · 200 m easy. The site works out your threshold pace from the two times', 'Sets the threshold pace every swim session uses'],
+  'tri-brick-short': ['60 min bike with the last 20 min at race effort · straight into a 15–20 min run at race pace', 'Running off the bike: your legs learn the switch'],
+  'tri-brick-703': ['2.5 h bike with 3 × 20 min at 70.3 race effort · 30 min run at 70.3 race pace', 'Half-distance race rehearsal, including fuelling'],
+  'tri-transition': ['15 min easy bike · 5 × (5 km bike at race effort, then 1 km run at race pace) · 10 min easy', 'Faster transitions and pacing through repeated changes'],
+  'tri-nor-double': ['Morning swim: 20 × 100 m at threshold pace, short rests. Evening bike: 5 × 10 min at a controlled threshold effort', 'Two controlled strong sessions in different sports on one day'],
+  'hyrox-compromised': ['10 min warm-up · 8 × (1 km at race pace, then 1 station at race weight, such as wall balls, lunges or sled) · 10 min easy', 'Running well straight off a station: the skill that decides HYROX times'],
+  'hyrox-half-sim': ['4 × 1 km run + 4 stations in race order at race weight, timed', 'Pacing practice and a fitness check'],
+  'hyrox-full-sim': ['8 × 1 km + all 8 stations at race weight. Use once, 4–6 weeks before the race', 'Full rehearsal: pacing, transitions and fuelling'],
+  'hyrox-sled-run': ['6 × (25 m sled push + 25 m sled pull + 400 m run), 2 min rest', 'Strength endurance for the heaviest stations'],
+  'hyrox-erg': ['10 min easy · 5 × (500 m SkiErg + 500 m row) at race pace, 2 min rest · 5 min easy', 'Fitness and pacing on the ski and rowing machines'],
+  'hyrox-wb-lunge': ['5 rounds: 20 wall balls + 20 m sandbag lunges + 200 m run, 90 s rest', 'Leg endurance for the last two stations'],
+  'hyrox-threshold': ['15 min easy · 4 × 2 km at threshold pace (comfortably hard), 90 s rest · 10 min easy', 'HYROX is an endurance race: strong steady running carries you through the 8 km'],
+  'str-heavy': ['Back squat or trap-bar deadlift 4 sets of 4–6 · Bulgarian split squat 3 sets of 6 each leg · calf raises 3 sets of 10 · core 10 min', 'Heavy strength work makes running cheaper and helps prevent injury'],
+  'str-plyo': ['Pogo jumps 3 × 20 · box jumps 4 × 5 · bounding 4 × 30 m · single-leg hops 3 × 8 each leg', 'Springier legs: faster for the same effort'],
+  'str-maintain': ['Squat 3 sets of 5 at a moderate weight · single-leg Romanian deadlift 2 sets of 8 · core 8 min', 'Keeps your strength through race season without leaving you sore'],
+  'str-mobility': ['Hip, ankle and upper-back mobility 15 min · dead bug, side plank, bird dog 10 min', 'Gentle movement for a recovery day']
+};
+
 const keys = ['id', 'sport', 'name', 'type', 'level', 'phases', 'minutes', 'load', 'structure', 'purpose', 'adapts', 'source'];
 const PH = { B: 'base', D: 'build', S: 'specific', T: 'taper' };
 const sessions = S.map(r => {
   const o = {}; keys.forEach((k, i) => { o[k] = r[i]; });
   o.phases = o.phases.split('').map(c => PH[c]);
   if (!SOURCES[o.source]) throw new Error('Unknown source ' + o.source + ' in ' + o.id);
+  if (!PLAIN[o.id]) throw new Error('No plain wording for ' + o.id);
+  o.structure = PLAIN[o.id][0]; o.purpose = PLAIN[o.id][1];
   return o;
 });
 const ids = new Set(); sessions.forEach(s => { if (ids.has(s.id)) throw new Error('Duplicate id ' + s.id); ids.add(s.id); });

@@ -12,7 +12,16 @@
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var HARD = { Tempo: 1, Threshold: 1, VO2max: 1, Speed: 1, 'Race-specific': 1, Brick: 1, Test: 1 };
   var PEAK = 1.2;   // the biggest week is about 20% above your recent average, reached gradually
-  var DEF = { scope: 'block', weeks: 12, by: 'time', model: 'auto', seed: 0,
+  // How hard the plan pushes. peak: biggest week against your recent average; hard: change to hard sessions a week;
+  // build: how far weekly session counts move up their ranges.
+  var INTENSITY = [
+    { id: 'easy', name: 'Gentle', peak: 1.05, hard: -1, build: 0.4, about: 'Volume stays close to what you do now, with fewer hard sessions. Lowest injury and illness risk.' },
+    { id: 'moderate', name: 'Balanced', peak: 1.2, hard: 0, build: 1, about: 'Builds about 20% above your recent weeks with a normal share of hard sessions.' },
+    { id: 'hard', name: 'Ambitious', peak: 1.3, hard: 1, build: 1, about: 'Builds about 30% above your recent weeks and adds a hard session in bigger weeks.' },
+    { id: 'max', name: 'All in', peak: 1.4, hard: 2, build: 1, about: 'The most volume and intensity the planner allows. Only if you sleep well, recover quickly and have time.' }
+  ];
+  function intensityOf(c) { return INTENSITY.filter(function (x) { return x.id === c.intensity; })[0] || INTENSITY[1]; }
+  var DEF = { scope: 'block', weeks: 12, by: 'time', model: 'auto', seed: 0, intensity: 'moderate',
     disc: { Run: { on: true, n: '2-3' }, Bike: { on: true, n: '2-3' }, Swim: { on: true, n: '2' }, Hyrox: { on: false, n: '1-2' }, Strength: { on: true, n: '1-2' } } };
 
   // --- Session library ---
@@ -22,7 +31,7 @@
     loading = true;
     fetch('data/training-library.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) { LIB = j; libErr = ''; }, function (e) { libErr = e.message; })
-      .then(function () { loading = false; if (TP.view.page === 'reports') TP.render(); });
+      .then(function () { loading = false; if (TP.view.page === 'reports' || TP.view.page === 'myweek') TP.render(); });
   }
 
   // --- Saved settings and goals ---
@@ -272,7 +281,9 @@
   function chooseModel(H, c, G) {
     if (c.model !== 'auto') return { id: c.model, why: '' };
     var race = G.filter(function (g) { return g.kind === 'race' && g.by; })[0];
-    if (G.some(function (g) { return g.kind === 'longer' || g.kind === 'volume'; }) || (H.has && H.level === 1)) return { id: 'aerobic', why: H.level === 1 && H.has ? 'you’re building back up, so most work is easy aerobic volume' : 'your goals are about going longer, so most work is steady aerobic volume' };
+    var top = G[0];
+    if ((top && (top.kind === 'longer' || top.kind === 'volume' || top.kind === 'health')) || (H.has && H.level === 1)) return { id: 'aerobic', why: H.level === 1 && H.has ? 'you’re building back up, so most work is easy aerobic volume' : 'your top goal is about ' + (top.kind === 'health' ? 'general fitness' : top.kind === 'volume' ? 'training more' : 'going longer') + ', so most work is steady aerobic volume' };
+    if (top && top.kind === 'faster') return { id: 'pyramidal', why: 'your top goal is getting faster, so there’s regular threshold and VO2max work' };
     if (race && c.scope === 'block' && TP.daysBetween(TP.today(), race.by) <= 10 * 7) return { id: 'specific', why: 'your race is close, so sessions move towards race pace' };
     if (H.has && H.weekH > 0 && H.weekH < 5) return { id: 'sweetspot', why: 'you train under 5 h a week, where threshold work gives the most per hour' };
     if (H.zones && H.zones[1] > 25) return { id: 'polarised', why: 'a lot of your training is moderate, so easy days get easier and hard days harder' };
@@ -293,29 +304,34 @@
     var out = []; ['base', 'build', 'specific', 'taper'].forEach(function (ph, i) { for (var j = 0; j < r[i]; j++) out.push(ph); });
     return out;
   }
-  function build(c, H, G) {
+  function build(c, H, G, startAt) {
     var level = H.has ? H.level : 2, m = model(c, H, G), seed = c.seed || 0;
-    var focus = {}; G.forEach(function (g) { if (g.disc) focus[g.disc] = g.kind; });
+    // Goals earlier in the list win: a discipline's focus and rank come from its highest-priority goal.
+    var focus = {}, rank = {}; G.forEach(function (g, i) { if (g.disc && !focus[g.disc]) { focus[g.disc] = g.kind; rank[g.disc] = i; } });
     var raceTri = G.some(function (g) { var r = g.kind === 'race' && parseRace(g.dist); return r && r.tri; });
     var hillsWanted = G.some(function (g) { return g.kind === 'race' && g.elev > 200; });
     var on = SPORTS.filter(function (d) { return c.disc[d].on && range(c.disc[d].n); });
     var nWk = c.scope === 'block' ? Math.max(2, Math.min(30, +c.weeks || 12)) : 1;
     var ph = c.scope === 'block' ? phasesFor(nWk, H) : ['build'], nB = ph.filter(function (p) { return p !== 'taper'; }).length;
-    var lowRange = fin(H.completion) && H.completion < 80;
+    var lowRange = fin(H.completion) && H.completion < 80, IN = intensityOf(c);
     function pick(list, i) { return list.length ? list[(i + seed) % list.length] : null; }
     function cands(sport, types, phase) { return LIB.sessions.filter(function (s) { return s.sport === sport && types.indexOf(s.type) >= 0 && s.phases.indexOf(phase) >= 0 && s.level <= level && s.type !== 'Test'; }); }
     function week(w, phase, prog, recovery) {
       var cnt = {}, total = 0;
-      on.forEach(function (d) { var r = range(c.disc[d].n); cnt[d] = recovery || phase === 'taper' ? r[0] : r[0] + Math.round((r[1] - r[0]) * prog * (lowRange ? 0.5 : 1)); total += cnt[d]; });
+      on.forEach(function (d) { var r = range(c.disc[d].n); cnt[d] = recovery || phase === 'taper' ? r[0] : r[0] + Math.round((r[1] - r[0]) * Math.min(1, prog * (lowRange ? 0.5 : 1) * IN.build)); total += cnt[d]; });
       var endur = on.filter(function (d) { return d !== 'Strength' && cnt[d] > 0; });
       var hardN = Math.min(total, recovery ? 1 : LIB.weekRules.hardByCount[Math.max(3, Math.min(14, total))] || 1);
-      if (level === 1) hardN = Math.min(hardN, recovery ? 0 : 1);
+      // Intensity: Gentle drops a hard session; Ambitious and All in add them in building weeks (not easier weeks or the taper).
+      if (!recovery && phase !== 'taper') hardN = Math.max(IN.hard < 0 ? (total >= 3 ? 1 : 0) : 0, hardN + (IN.hard > 0 ? Math.min(IN.hard, prog >= 0.34 || IN.hard > 1 ? IN.hard : 0) : IN.hard));
+      else if (IN.hard < 0 && recovery) hardN = 0;
+      hardN = Math.min(hardN, Math.max(1, Math.floor(total / 2)));
+      if (level === 1) hardN = Math.min(hardN, recovery ? 0 : IN.hard > 0 ? 2 : 1);
       var hardTypes = phase === 'base' ? (m.id === 'polarised' ? ['VO2max', 'Speed', 'Tempo'] : m.id === 'norwegian' ? ['Threshold'] : ['Threshold', 'Tempo'])
         : phase === 'build' ? m.hardTypes : phase === 'specific' ? ['Race-specific', 'Brick', 'Threshold'] : ['Race-specific', 'Threshold'];
       if (m.id === 'aerobic') { hardN = Math.min(hardN, 1); hardTypes = ['Tempo', 'Threshold']; }
       if (m.id === 'block' && phase === 'build') { if (w % 2 === 0) hardN += 1; else { hardN = 1; hardTypes = ['Threshold']; } }
       // Hard sessions go to the disciplines with goals first, then those with the most sessions; each keeps an easier one.
-      var hardBy = {}, order = endur.slice().sort(function (a, b) { return (focus[b] === 'faster' ? 1 : 0) - (focus[a] === 'faster' ? 1 : 0) || cnt[b] - cnt[a]; }), tries = 0;
+      var hardBy = {}, order = endur.slice().sort(function (a, b) { var ra = focus[a] === 'faster' ? rank[a] : 99, rb = focus[b] === 'faster' ? rank[b] : 99; return ra - rb || cnt[b] - cnt[a]; }), tries = 0;
       while (hardN > 0 && order.length && tries < order.length * 4) {
         var d = order[(tries + (focus[order[0]] ? 0 : w)) % order.length], cap = cnt[d] >= 2 ? cnt[d] - 1 : endur.length === 1 ? 1 : 0;
         if ((hardBy[d] || 0) < Math.min(cap, m.id === 'block' ? 3 : 2)) { hardBy[d] = (hardBy[d] || 0) + 1; hardN--; }
@@ -343,7 +359,7 @@
       return { phase: phase, recovery: recovery, items: out };
     }
     var weeks = ph.map(function (p, w) { var rec = c.scope === 'block' && p !== 'taper' && (w + 1) % 4 === 0; return week(w, p, nB > 1 ? Math.min(1, w / (nB - 1)) : 1, rec); });
-    var start = c.scope === 'session' ? TP.addDays(TP.today(), 1) : nextMonday();
+    var start = startAt || (c.scope === 'session' ? TP.addDays(TP.today(), 1) : nextMonday());
     weeks.forEach(function (w, i) { fit(w, i, nB, i === weeks.length - 1, c, H); });
     // Race week: no session on race day, no long session, and nothing hard in the two days before.
     // Sessions are sized first, so dropping them lowers the week's volume rather than moving it elsewhere.
@@ -384,7 +400,7 @@
       var mine = w.items.filter(function (x) { return x.s.sport === d || (x.s.sport === 'Triathlon' && d === 'Bike'); });
       if (!mine.length) return;
       var r = recentFor(H, d), byKm = c.by === 'distance' && d !== 'Strength' && r.km > 0;
-      var limit = (byKm ? r.km : (r.h > 0.25 ? r.h : 1.5) * 60) * PEAK;
+      var limit = (byKm ? r.km : (r.h > 0.25 ? r.h : 1.5) * 60) * intensityOf(c).peak;
       var now = mine.reduce(function (a, x) { return a + (byKm ? itemKm(x) : x.min); }, 0);
       var f = Math.max(0.3, Math.min(1.3, limit * t / now));
       mine.forEach(function (x) { var g = HARD[x.s.type] ? Math.max(f, 0.75) : f; x.min *= g; x.load *= g; });
@@ -410,16 +426,17 @@
     if (G && !G.loaded) { root.appendChild(h('p', { class: 'muted' }, 'Loading your activities…')); return; }
     if (consentBlocked() && G.consentPanel) root.appendChild(G.consentPanel());
     var c = cfg(), H = history(), GL = goals();
-    var key = JSON.stringify([c, GL, H.key]);
+    var GA = activeGoals(GL, c), key = JSON.stringify([c, GA, H.key]);
     if (!plan || key !== planKey) {
       planKey = key; ui = { week: 0, sel: null, moving: false, added: false };
-      plan = SPORTS.some(function (d) { return c.disc[d].on && range(c.disc[d].n) && range(c.disc[d].n)[1] > 0; }) ? build(c, H, GL) : null;
+      plan = SPORTS.some(function (d) { return c.disc[d].on && range(c.disc[d].n) && range(c.disc[d].n)[1] > 0; }) ? build(c, H, GA) : null;
     }
     draw(root, c, H, GL);
   };
   function redraw() { if (!host || !host.isConnected) return; var c = cfg(), H = history(), GL = goals(); TP.clear(host); draw(host, c, H, GL); }
-  function draw(root, c, H, GL) {
-    root.appendChild(h('div', { class: 'ta-top' }, settingsPanel(c, H, GL), goalsPanel(H, GL)));
+  function draw(root, c, H, ALL) {
+    var GL = activeGoals(ALL, c);
+    root.appendChild(h('div', { class: 'ta-top' }, settingsPanel(c, H, GL, ALL), h('div', { class: 'ta-side' }, goalsPanel(H, ALL, c), intensityPanel(c, H, GL))));
     var ins = insights(H);
     root.appendChild(h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, 'What your training history shows'),
       h('div', { class: 'muted small' }, H.has ? 'From your activities' + (TP.garmin.wellness.length ? ', sleep, HRV and resting heart rate' : '') + '. These shape the plan below.' : 'Nothing to learn from yet.'),
@@ -432,7 +449,7 @@
   }
 
   // --- Settings ---
-  function settingsPanel(c, H, GL) {
+  function settingsPanel(c, H, GL, ALL) {
     var scope = TP.selectEl([{ value: 'block', label: 'Block' }, { value: 'week', label: 'One week' }, { value: 'session', label: 'One session' }], c.scope, { onchange: function () { setCfg({ scope: scope.value }); } });
     var weeks = TP.input('number', c.weeks, { min: 2, max: 30, onchange: function () { var v = Math.max(2, Math.min(30, Math.round(+weeks.value) || 12)); setCfg({ weeks: v }); } });
     var by = TP.chips([{ value: 'time', label: 'Time' }, { value: 'distance', label: 'Distance' }], c.by, function (v) { setCfg({ by: v }); }, 'seg seg-full');
@@ -461,6 +478,7 @@
         h('div', { class: 'field ta-by' }, h('span', { class: 'field-l' }, 'Plan by'), by)),
       h('div', { class: 'ta-sub' }, 'Disciplines'), disc,
       h('div', { class: 'ta-note' }, 'Sessions a week can be a number or a range, such as 2 or 2-4. Ranges give the assistant room: more in building weeks, fewer in easier weeks and the taper. Weekly volume starts from your recent weeks (last 6 weeks of activities) and builds by about 5–8% a week.'),
+      h('div', { class: 'ta-sub' }, 'Goals for this plan'), goalPicker(c, H, ALL),
       h('div', { style: 'margin-top:10px' }, TP.field('Training style', mdl), h('div', { class: 'ta-note' }, note)),
       h('div', { class: 'ta-exp' }, h('b', null, 'Level: ' + (H.has ? H.levelName : 'Experienced')),
         h('span', null, H.has ? 'Set by the assistant from your last 26 weeks (' + H.activeWeeks + ' weeks training, ' + H.avgH.toFixed(1) + ' h a week on average' + (fin(H.completion) ? ', ' + Math.round(H.completion) + '% of planned sessions completed' : '') + '). It changes the sessions offered: advanced sessions such as double-threshold days need more.'
@@ -474,16 +492,135 @@
   }
 
   // --- Goals ---
-  function goalsPanel(H, GL) {
-    var list = GL.map(function (g, i) {
-      var d = describe(H, g);
-      return h('div', { class: 'ta-goal-row' }, h('div', null, h('div', { class: 'ta-goal-n' }, d.name), h('div', { class: 'ta-goal-v' }, 'Now ' + d.now + ' → ', h('b', null, d.target), ' · ' + d.by)),
-        h('button', { class: 'ta-x', title: 'Remove goal', 'aria-label': 'Remove goal', onclick: function () { var l = goals(); l.splice(i, 1); setGoals(l); TP.toast('Goal removed.'); } }, '×'));
+  // Goals in priority order. Drag a goal's box to move it: with a mouse it starts once you move a few pixels,
+  // with a finger after a short hold (so the page still scrolls). With the keyboard, focus a goal and use the arrows.
+  var focusGoal = null;
+  function gid(g, i) { return g.id || 'g' + i; }
+  function activeGoals(GL, c) { var off = c.goalsOff || []; return GL.filter(function (g, i) { return off.indexOf(gid(g, i)) < 0; }); }
+  function moveGoal(from, to) {
+    var l = goals(); if (to < 0 || to >= l.length || from === to) return;
+    l.forEach(function (g, i) { if (!g.id) g.id = 'g' + i; });
+    l.splice(to, 0, l.splice(from, 1)[0]); focusGoal = to; setGoals(l);
+    TP.toast(describe(history(), l[to]).name + ' is now priority ' + (to + 1) + '.');
+  }
+  function sortable(row, list) {
+    var st = null;
+    function begin() {
+      st.on = true; row.classList.add('dragging'); list.classList.add('sorting');
+      try { row.setPointerCapture(st.id); } catch (e) {}
+    }
+    function mv(ev) {
+      if (!st) return;
+      if (!st.on) {
+        if (Math.abs(ev.clientY - st.y) + Math.abs(ev.clientX - st.x) < 5) return;
+        if (st.touch) { end(); return; }   // a finger moving before the hold ends is a scroll
+        begin();
+      }
+      ev.preventDefault();
+      var y = ev.clientY, prev = row.previousElementSibling, next = row.nextElementSibling;
+      if (prev && y < prev.getBoundingClientRect().top + prev.offsetHeight / 2) list.insertBefore(row, prev);
+      else if (next && y > next.getBoundingClientRect().top + next.offsetHeight / 2) list.insertBefore(next, row);
+      [].forEach.call(list.children, function (r, k) { var p = r.querySelector('.ta-goal-p'); if (p) p.textContent = k + 1; });
+    }
+    function end() {
+      if (!st) return;
+      clearTimeout(st.timer);
+      var was = st.on, from = st.from; st = null;
+      document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+      row.classList.remove('dragging', 'holding'); list.classList.remove('sorting');
+      if (!was) return;
+      row.dataset.dragged = '1'; setTimeout(function () { delete row.dataset.dragged; }, 0);
+      var to = [].indexOf.call(list.children, row);
+      if (to !== from) moveGoal(from, to);
+    }
+    row.addEventListener('pointerdown', function (e) {
+      if (e.button > 0 || e.target.closest('.ta-x') || list.children.length < 2) return;
+      st = { id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', on: false, from: [].indexOf.call(list.children, row) };
+      if (st.touch) st.timer = setTimeout(function () { if (st) { row.classList.add('holding'); begin(); } }, 280);
+      else e.preventDefault();   // no text selection while dragging
+      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
     });
-    return h('div', { class: 'panel' },
+    // Once a held finger is dragging, stop the page scrolling under it.
+    row.addEventListener('touchmove', function (e) { if (st && st.on) e.preventDefault(); }, { passive: false });
+    row.addEventListener('contextmenu', function (e) { if (st) e.preventDefault(); });
+  }
+  function goalsPanel(H, GL, c) {
+    var list = h('div', { class: 'ta-goal-list' }), off = c.goalsOff || [];
+    GL.forEach(function (g, i) {
+      var d = describe(H, g), out = off.indexOf(gid(g, i)) >= 0;
+      var row = h('div', { class: 'ta-goal-row' + (GL.length > 1 ? ' movable' : '') + (out ? ' out' : ''), tabindex: GL.length > 1 ? '0' : null,
+        title: GL.length > 1 ? 'Drag to change priority' : null,
+        'aria-label': 'Priority ' + (i + 1) + ' of ' + GL.length + ': ' + d.name + (out ? ', not in this plan' : '') + (GL.length > 1 ? '. Use the up and down arrow keys to change the priority.' : '') },
+        h('div', { class: 'ta-goal-p' }, String(i + 1)),
+        h('div', null, h('div', { class: 'ta-goal-n' }, d.name), h('div', { class: 'ta-goal-v' }, 'Now ' + d.now + ' → ', h('b', null, d.target), ' · ' + d.by),
+          out ? h('div', { class: 'ta-goal-off' }, 'Not in this plan') : null),
+        h('button', { class: 'ta-x', title: 'Remove goal', 'aria-label': 'Remove goal', onclick: function () { var l = goals(); l.splice(i, 1); setGoals(l); TP.toast('Goal removed.'); } }, '×'));
+      if (GL.length > 1) {
+        sortable(row, list);
+        row.addEventListener('keydown', function (e) {
+          if (e.target !== row) return;
+          if (e.key === 'ArrowUp') { e.preventDefault(); moveGoal(i, i - 1); } else if (e.key === 'ArrowDown') { e.preventDefault(); moveGoal(i, i + 1); }
+        });
+      }
+      if (focusGoal === i) setTimeout(function () { row.focus(); }, 0);
+      list.appendChild(row);
+    });
+    focusGoal = null;
+    return h('div', { class: 'panel', id: 'ta-goals' },
       h('div', { class: 'panel-top' }, h('div', { class: 'panel-h' }, 'Goals'), h('button', { class: 'btn btn-sm', onclick: function () { addGoal(H); } }, TP.icon('plus'), 'Add goal')),
-      h('div', { class: 'muted small', style: 'margin-bottom:6px' }, 'The plan is weighted towards these. Where you are now is worked out from your activities.'),
-      list.length ? list : h('div', { class: 'muted small' }, 'No goals yet. Add one so the plan has something to aim at.'));
+      h('div', { class: 'muted small', style: 'margin-bottom:6px' }, GL.length > 1 ? 'In priority order: the top goal counts most. Drag a goal to change the order. Where you are now is worked out from your activities.'
+        : 'The plan is weighted towards these. Where you are now is worked out from your activities.'),
+      GL.length ? list : h('div', { class: 'muted small' }, 'No goals yet. Add one so the plan has something to aim at.'));
+  }
+  // Training intensity: one card per level, each with what that plan is modelled to give.
+  var intCache = null;
+  function intensityPanel(c, H, GA) {
+    var anyOn = SPORTS.some(function (d) { return c.disc[d].on && range(c.disc[d].n) && range(c.disc[d].n)[1] > 0; });
+    var key = JSON.stringify([c, GA, H.key]);
+    if (anyOn && c.scope !== 'session' && (!intCache || intCache.key !== key)) {
+      intCache = { key: key, f: INTENSITY.map(function (x) { return forecast(build(Object.assign({}, c, { intensity: x.id }), H, GA), c, H, GA); }) };
+    }
+    var sel = intensityOf(c).id, sign = function (v) { return (v >= 0 ? '+' : '') + Math.round(v); };
+    var cards = INTENSITY.map(function (x, i) {
+      var F = c.scope !== 'session' && anyOn ? intCache.f[i] : null, on = x.id === sel, rows = [];
+      if (F) {
+        rows.push(['Fitness at the end', Math.round(F.start) + ' → ' + Math.round(F.end[0]) + (F.peak > F.end[0] + 1 && F.peak > F.start + 1 ? ' (peak ' + Math.round(F.peak) + ')' : '')]);
+        rows.push(['Form at the end', sign(F.form)]);
+        if (F.vo2) rows.push(['VO2 max', Math.round(H.vo2) + ' → ' + Math.round(F.vo2[0]) + (Math.round(F.vo2[1]) !== Math.round(F.vo2[0]) ? '–' + Math.round(F.vo2[1]) : '')]);
+        if (F.race) rows.push([F.race.name, tfmt(F.race.fast) + '–' + tfmt(F.race.slow)]);
+        else if (H.thr && c.disc.Run.on) rows.push(['Run threshold', pace(H.thr / (1 + F.hi2 / 100)) + '–' + pace(H.thr / (1 + F.lo2 / 100)) + ' /km']);
+        else if (H.ftp && c.disc.Bike.on) rows.push(['FTP', Math.round(H.ftp * (1 + F.lo2 / 100)) + '–' + Math.round(H.ftp * (1 + F.hi2 / 100)) + ' W']);
+        rows.push(['Each week', fmtMin(F.hours * 60) + ', ' + F.hardWeek.toFixed(1).replace(/\.0$/, '') + ' hard']);
+      }
+      var warn = F && F.ramp > 8 ? 'Fitness rises fast (' + F.ramp.toFixed(1) + ' a week): watch sleep and soreness.' : null;
+      return h('button', { type: 'button', class: 'ta-int' + (on ? ' on' : ''), role: 'radio', 'aria-checked': String(on), onclick: function () { if (!on) { setCfg({ intensity: x.id }); TP.toast('Training intensity: ' + x.name + '.'); } } },
+        h('div', { class: 'ta-int-h' }, h('span', { class: 'ta-int-bars', 'aria-hidden': 'true' }, [0, 1, 2, 3].map(function (b) { return h('i', { class: b <= i ? 'f' : null }); })), h('b', null, x.name), on ? h('span', { class: 'ta-int-tick' }, '✓') : null),
+        h('div', { class: 'ta-int-a' }, x.about),
+        rows.length ? h('dl', { class: 'ta-int-o' }, rows.map(function (r) { return [h('dt', null, r[0]), h('dd', null, r[1])]; })) : null,
+        warn ? h('div', { class: 'ta-int-w' }, warn) : null);
+    });
+    return h('div', { class: 'panel', id: 'ta-intensity' },
+      h('div', { class: 'panel-h' }, 'Training intensity'),
+      h('div', { class: 'muted small', style: 'margin-bottom:8px' }, c.scope === 'session' ? 'How hard the plan pushes. Pick a block or a week to compare predicted outcomes.'
+        : 'How hard the plan pushes. Each option shows what the ' + (c.scope === 'block' ? +c.weeks + '-week block' : 'week') + ' is modelled to give; ranges are typical, not guaranteed.'),
+      h('div', { class: 'ta-ints', role: 'radiogroup', 'aria-label': 'Training intensity' }, cards));
+  }
+  // Plan settings: which saved goals this plan works towards (all of them unless unticked).
+  function goalPicker(c, H, GL) {
+    var off = c.goalsOff || [];
+    var add = h('button', { type: 'button', class: 'btn btn-sm ta-pick-add', onclick: function () { addGoal(H); } }, TP.icon('plus'), 'Add goal');
+    if (!GL.length) return h('div', null, h('div', { class: 'ta-note', style: 'margin-top:0' }, 'No goals yet. Add one and the plan works towards it.'), add);
+    return h('div', null, h('div', { class: 'ta-goal-pick' }, GL.map(function (g, i) {
+      var id = gid(g, i), cb = TP.input('checkbox', '', { checked: off.indexOf(id) < 0 });
+      cb.addEventListener('change', function () {
+        var l = goals(); l.forEach(function (x, k) { if (!x.id) x.id = 'g' + k; });
+        var o = (cfg().goalsOff || []).filter(function (x) { return x !== id; });
+        if (!cb.checked) o.push(id);
+        if (!GL[i].id) { var d = Object.assign({}, doc()); d.goals = l; d.settings = Object.assign({}, cfg(), { goalsOff: o }); TP.mine.set('assistant', d); }
+        else setCfg({ goalsOff: o });
+      });
+      return h('label', { class: 'check ta-pick' }, cb, h('span', { class: 'ta-goal-p' }, String(i + 1)), h('span', null, describe(H, g).name));
+    })), add, h('div', { class: 'ta-note' }, 'Untick a goal to leave it out of this plan. It stays saved under Goals, and the numbers are its priority there. New goals are included.'));
   }
   function addGoal(H) {
     var kind = TP.selectEl(KINDS.map(function (k) { return { value: k.id, label: k.name }; }), 'race');
@@ -579,11 +716,63 @@
     var o = {}; items.forEach(function (x) { var sp = x.s.sport === 'Triathlon' ? 'Bike' : x.s.sport; if (sp !== 'Strength') o[sp] = (o[sp] || 0) + itemKm(x); });
     return Object.keys(o).map(function (k) { return k + ' ' + km(o[k], k); }).join(' · ') || mins;
   }
+  // When planning by distance, the session's timed steps ("15 min easy · 20 min at threshold") are written as
+  // distances at the pace that step is run at: from your threshold pace (run), usual ride speed (bike) or CSS (swim),
+  // with typical values when there's no data yet. Rests, recoveries, short reps, hill reps and time trials stay as time.
+  function stepIntensity(t, sport) {
+    t = t.toLowerCase();
+    var ftp = /(\d+)(?:–\d+)?% (?:of )?ftp/.exec(t), f = ftp ? +ftp[1] : null;
+    if (sport === 'Bike') {
+      if (f) return f >= 105 ? 1.22 : f >= 88 ? 1.15 : f >= 76 ? 1.08 : 1.0;
+      return /z1|easy|recovery/.test(t) ? 0.88 : /z3|threshold|race/.test(t) ? 1.1 : 1.0;
+    }
+    if (sport === 'Swim') return /easy|warm/.test(t) ? 1.12 : /steady/.test(t) ? 1.06 : 1.0;   // seconds per 100 m multiplier
+    // Run: multiplier on threshold pace (s/km)
+    return /very easy|recovery/.test(t) ? 1.35 : /^\s*steady|chatty pace\b.*fuel/.test(t) ? 1.2 : /easy|z1|chatty/.test(t) ? 1.25 : /steady|low z2/.test(t) ? 1.2
+      : /half-marathon/.test(t) ? 1.03 : /marathon/.test(t) ? 1.07 : /\br pace|mile pace/.test(t) ? 0.88
+      : /\bi pace|5k|vo2/.test(t) ? 0.93 : /10k/.test(t) ? 0.97 : 1.0;
+  }
+  function stepsByDistance(x, H) {
+    var sp = x.s.sport, str = x.s.structure;
+    if (['Run', 'Bike', 'Swim'].indexOf(sp) < 0) return str;
+    var thr = H.thr || 300, kmh = H.rideKmh || 27, css = H.css || 125;
+    var re = /(\d+(?:\.\d+)?)(?:–(\d+(?:\.\d+)?))?\s*(min|h)\b/g, m, segs = [], all = 0;
+    while ((m = re.exec(str))) {
+      var after = str.slice(m.index + m[0].length).split(/[·,]/)[0], before = str.slice(Math.max(0, m.index - 8), m.index);
+      if (/(every|last|of|over|under)\s*$/i.test(before)) continue;
+      all++;
+      var mult = m[3] === 'h' ? 60 : 1, a = +m[1] * mult, b = m[2] ? +m[2] * mult : a;
+      if (b < 6 || /^\s*(as|rest|jog|recovery|between|walk)|rest|jog|float|between|recovery|time trial|all-out|uphill|continuous at race/i.test(after) || /×\s*$/.test(before) && b < 10) continue;
+      segs.push({ i: m.index, len: m[0].length, a: a, b: b, k: stepIntensity(after, sp) });
+    }
+    if (!segs.length) return str;
+    function dist(min, k) { return sp === 'Run' ? min * 60 / (thr * k) : sp === 'Bike' ? min / 60 * kmh * k : min * 60 / (css * k) * 100; }
+    function fmt(v) {
+      if (sp === 'Swim') return Math.max(50, Math.round(v / 50) * 50);
+      if (sp === 'Bike') return Math.max(1, Math.round(v));
+      return Math.max(1, Math.round(v));   // run distances are whole km
+    }
+    // A session that is one continuous run or ride ("40–70 min easy") is just the planned distance.
+    var whole = all === 1 && segs.length === 1 && segs[0].i < 12;
+    var out = str, plannedKm = itemKm(x);
+    for (var j = segs.length - 1; j >= 0; j--) {
+      var g = segs[j], txt;
+      if (whole && plannedKm > 0) txt = sp === 'Swim' ? Math.round(plannedKm * 1000 / 50) * 50 + ' m' : Math.round(plannedKm) + ' km';
+      else {
+        var lo = fmt(dist(g.a, g.k)), hi = fmt(dist(g.b, g.k)), unit = sp === 'Swim' ? ' m' : ' km';
+        txt = (sp === 'Run' ? '' : '≈') + (lo === hi ? lo : lo + '–' + hi) + unit;
+      }
+      out = out.slice(0, g.i) + txt + out.slice(g.i + g.len);
+    }
+    return out;
+  }
+  function stepsText(x, by, H) { return by === 'distance' ? stepsByDistance(x, H || history()) : x.s.structure; }
   function sessMeta(x, by) { return by === 'distance' && x.s.sport !== 'Strength' ? (x.s.sport === 'Run' ? '' : '≈') + km(itemKm(x), x.s.sport) : fmtMin(x.min); }
   function phaseOf(id) { return LIB.blockPhases.filter(function (b) { return b.id === id; })[0]; }
   function blockPanel(c, H, GL) {
     var n = plan.weeks.length, all = []; plan.weeks.forEach(function (w) { all = all.concat(w.items); });
-    var race = GL.filter(function (g) { return g.kind === 'race'; })[0], towards = race ? describe(H, race).name.replace(/^Race: /, '') : GL.length ? describe(H, GL[0]).name : null;
+    var g0 = GL[0], d0 = g0 ? describe(H, g0) : null;
+    var towards = !g0 ? null : g0.kind === 'longer' ? LABEL[g0.disc] + ' ' + d0.target : d0.name.replace(/^Race: /, '');
     var title, sub;
     if (c.scope === 'session') {
       var r = readiness(H);
@@ -661,11 +850,11 @@
   }
   function detail(sel, phase, w, c, GL, single) {
     var s = sel.s, H = history(), why = [phase.name + ' phase: leans on ' + phase.leans.join(', ').toLowerCase() + ' sessions.'];
-    GL.forEach(function (g) {
-      var d = describe(H, g);
-      if (g.kind === 'race' && (HARD[s.type] || sel.long) && s.type !== 'Strength') why.push('Goal: ' + d.name.replace(/^Race: /, '') + (g.target ? ' in ' + g.target : '') + '.');
-      else if (g.kind === 'faster' && (!g.disc || g.disc === s.sport) && HARD[s.type]) why.push('Goal: ' + d.name + ' needs ' + s.type.toLowerCase() + ' work.');
-      else if (g.kind === 'longer' && g.disc === s.sport && sel.long) why.push('Goal: build towards ' + d.target + '. Longest recent: ' + longest(H, g.disc) + '.');
+    GL.forEach(function (g, i) {
+      var d = describe(H, g), lbl = GL.length > 1 ? 'Goal ' + (i + 1) + ': ' : 'Goal: ';
+      if (g.kind === 'race' && (HARD[s.type] || sel.long) && s.type !== 'Strength') why.push(lbl + d.name.replace(/^Race: /, '') + (g.target ? ' in ' + g.target : '') + '.');
+      else if (g.kind === 'faster' && (!g.disc || g.disc === s.sport) && HARD[s.type]) why.push(lbl + d.name + ' needs ' + s.type.toLowerCase() + ' work.');
+      else if (g.kind === 'longer' && g.disc === s.sport && sel.long) why.push(lbl + 'build towards ' + d.target + '. Longest recent: ' + longest(H, g.disc) + '.');
     });
     if (/hill/i.test(s.name + s.structure) && GL.some(function (g) { return g.elev > 200; })) why.push('Your race has a lot of climbing, so hill work is included.');
     if (HARD[s.type] && !single) why.push('Placed with an easier day either side, so you come to it fresh.');
@@ -680,7 +869,7 @@
     })) : null;
     return h('div', { class: 'ta-detail', style: '--c:' + COL[s.sport] },
       h('div', null, h('div', { class: 'rp-type', style: 'color:' + COL[s.sport] }, s.sport.toUpperCase() + ' · ' + s.type.toUpperCase() + ' · ' + DAYS[sel.day]),
-        h('h3', null, s.name), h('p', null, h('b', null, 'Planned: '), sessMeta(sel, c.by)), h('p', null, h('b', null, 'Session: '), s.structure), h('p', null, h('b', null, 'What it does: '), s.purpose), actions, mover),
+        h('h3', null, s.name), h('p', null, h('b', null, 'Planned: '), sessMeta(sel, c.by)), h('p', null, h('b', null, 'Session: '), stepsText(sel, c.by, H)), h('p', null, h('b', null, 'What it does: '), s.purpose), actions, mover),
       h('div', { class: 'ta-why' }, h('b', null, 'Why this session'), h('ul', null, why.map(function (t) { return h('li', null, t); }))));
   }
   function swap(x, w) {
@@ -705,7 +894,7 @@
     var type = x.s.sport === 'Triathlon' ? 'Brick' : (TYPE_MAP[sp] || {})[x.s.type] || (x.s.type === 'Brick' ? 'Brick' : 'Other');
     var dist = sp === 'Strength' || sp === 'Hyrox' ? 0 : itemKm(x), byDist = by === 'distance' && dist > 0;
     return TP.normaliseSession({ id: '', date: date, discipline: disc, type: type, block_id: TP.trainingBlockOn(date),
-      details: x.s.name + ': ' + x.s.structure + '. ' + x.s.purpose + '. (Training Assistant)',
+      details: x.s.name + ': ' + stepsText(x, by) + '. ' + x.s.purpose + '. (Training Assistant)',
       plan_by: byDist ? 'Distance' : 'Time', duration_min: Math.max(5, Math.round(x.min / 5) * 5),
       total_dist: dist > 0 ? (sp === 'Run' ? Math.round(dist) : TP.round(dist, sp === 'Swim' ? 1 : 0)) : 0 });
   }
@@ -728,7 +917,99 @@
         } }, 'Add')] });
   }
 
+  // ===========================================================================
+  // Home page: a suggestion for the coming week of the training block it falls in
+  // ===========================================================================
+  // The whole block is planned from its first week to race week (so the phase is right for where you are), and
+  // the coming week is taken from it. ws: the Monday of the week shown on the home page.
+  var homeCache = null;
+  AS.homeCard = function (ws) {
+    var p = h('div', { class: 'panel ta-home' }, h('div', { class: 'panel-top' }, h('div', { class: 'panel-h' }, 'Training Assistant suggestion'),
+      h('button', { class: 'btn btn-sm', onclick: function () { TP.view.rtab = 'Training Assistant'; TP.go('reports'); } }, 'Open Training Assistant')));
+    loadLib();
+    if (libErr) { p.appendChild(h('p', { class: 'muted small' }, 'Couldn’t load the session library: ' + libErr + '.')); return p; }
+    if (!LIB) { p.appendChild(h('p', { class: 'muted small' }, 'Loading the session library…')); return p; }
+    if (TP.garmin && !TP.garmin.loaded) { p.appendChild(h('p', { class: 'muted small' }, 'Loading your activities…')); return p; }
+    var wk = TP.addDays(ws, 7); if (wk < nextMonday()) wk = nextMonday();
+    var entry = TP.schedule().filter(function (e) { return e.kind === 'train' && e.start <= TP.addDays(wk, 6) && e.end >= wk; })
+      .sort(function (a, b) { return a.end < b.end ? -1 : 1; })[0];
+    if (!entry) {
+      p.appendChild(h('p', { class: 'muted small' }, 'No training block in the week of ' + TP.fmt(wk, '%e %b') + '. Add an event to the calendar, or plan a week in the Training Assistant.'));
+      return p;
+    }
+    var ev = TP.state.events[entry.bid], start = TP.weekStart(entry.start), n = Math.max(2, Math.min(30, Math.floor(TP.daysBetween(start, TP.weekStart(ev.race_date)) / 7) + 1));
+    var idx = Math.min(n - 1, Math.floor(TP.daysBetween(start, wk) / 7));
+    var c = Object.assign({}, cfg(), { scope: 'block', weeks: n }), H = history(), GA = activeGoals(goals(), c);
+    var discRow = h('div', { class: 'ta-home-disc', role: 'group', 'aria-label': 'Disciplines to include' }, h('span', { class: 'ta-home-dl' }, 'Include'),
+      SPORTS.map(function (d) {
+        var x = c.disc[d];
+        return h('button', { type: 'button', class: 'chip' + (x.on ? ' on' : ''), 'aria-pressed': String(x.on), onclick: function () {
+          var all = cfg().disc, nd = Object.assign({}, all); nd[d] = Object.assign({}, all[d], { on: !all[d].on });
+          if (!SPORTS.some(function (k) { return nd[k].on; })) { TP.toast('Keep at least one discipline.'); return; }
+          setCfg({ disc: nd });
+        } }, h('span', { class: 'chip-dot', style: 'background:' + COL[d] }), LABEL[d]);
+      }));
+    p.appendChild(h('div', { class: 'muted small' }, TP.blockWeekLabel(entry, wk) + ' · ' + TP.fmt(wk, '%e %b') + ' – ' + TP.fmt(TP.addDays(wk, 6), '%e %b')));
+    p.appendChild(discRow);
+    if (!SPORTS.some(function (d) { return c.disc[d].on && range(c.disc[d].n) && range(c.disc[d].n)[1] > 0; })) {
+      p.appendChild(h('p', { class: 'muted small' }, 'Set how many sessions a week you want for these in the Training Assistant.')); return p;
+    }
+    var key = JSON.stringify([c, GA, H.key, entry.bid, ev.race_date, start]);
+    if (!homeCache || homeCache.key !== key) homeCache = { key: key, plan: build(c, H, GA, start), added: false };
+    var pl = homeCache.plan, w = pl.weeks[idx];
+    if (!w) return p;
+    var phase = phaseOf(w.phase), nHard = w.items.filter(function (x) { return HARD[x.s.type]; }).length;
+    var already = TP.state.sessions.filter(function (s) { return s.date >= wk && s.date <= TP.addDays(wk, 6); }).length;
+    p.appendChild(h('div', { class: 'ta-home-sum' }, h('span', { class: 'ta-phase', style: 'background:' + PHASE_COL[w.phase] }, phase.name + (w.recovery ? ' · easier week' : '')),
+      h('span', null, w.items.length + ' sessions · ' + volLine(w.items, c.by) + ' · ' + nHard + ' hard')));
+    p.appendChild(h('div', { class: 'muted small', style: 'margin-bottom:6px' }, phase.aim + '.'));
+    p.appendChild(h('div', { class: 'ta-home-days' }, DAYS.map(function (dn, i) {
+      var d = TP.addDays(wk, i), items = w.items.filter(function (x) { return x.day === i; }), race = w.race === d;
+      return h('div', { class: 'ta-home-day' }, h('div', { class: 'ta-home-d' }, dn + ' ' + TP.fmt(d, '%e')),
+        h('div', { class: 'ta-home-list' }, race ? h('div', { class: 'ta-race' }, 'Race day') : null, items.length ? items.map(function (x) {
+          return h('div', { class: 'ta-home-s', style: '--c:' + COL[x.s.sport], title: stepsText(x, c.by, H) },
+            h('b', null, x.s.name), h('span', null, x.s.sport + ' · ' + sessMeta(x, c.by)), h('span', { class: 'ta-tag', style: 'background:' + TYPE_COL[x.s.type] }, x.s.type));
+        }) : race ? null : h('span', { class: 'ta-rest' }, 'Rest')));
+    })));
+    var addBtn = h('button', { class: 'btn btn-sm btn-primary', onclick: function () {
+      if (homeCache.added) { TP.toast('Already added. Open the calendar to see it.'); return; }
+      var list = w.items.map(function (x, i) { var s = toSession(x, TP.addDays(wk, x.day), c.by); s.id = String(Date.now() + i); return s; });
+      var m = TP.modal({ size: 's', title: h('div', { class: 'md-t' }, 'Add to calendar'),
+        body: [h('p', null, 'Add these ' + list.length + ' sessions to your calendar for the week of ' + TP.fmt(wk, '%a %e %b') + '?'),
+          already ? h('p', { class: 'muted small' }, 'You already have ' + already + (already === 1 ? ' session' : ' sessions') + ' planned that week. They are kept.') : h('p', { class: 'muted small' }, 'They can be edited or deleted there like any other session.')],
+        footer: [h('button', { class: 'btn', onclick: function () { m.close(); } }, 'Cancel'), h('span', { class: 'grow' }),
+          h('button', { class: 'btn btn-primary', onclick: function () { m.close(); homeCache.added = true; TP.state.sessions = TP.state.sessions.concat(list); TP.save(); TP.toast(list.length + ' sessions added to the calendar.'); } }, 'Add')] });
+    } }, homeCache.added ? 'Added ✓' : 'Add week to calendar');
+    p.appendChild(h('div', { class: 'btn-row', style: 'margin-top:10px' }, addBtn,
+      already && !homeCache.added ? h('span', { class: 'muted small' }, 'You already have ' + already + (already === 1 ? ' session' : ' sessions') + ' planned that week.') : null));
+    return p;
+  };
+
   // --- Predictions ---
+  // Modelled outcome of a plan: fitness/fatigue day by day, plus typical gains for the load and intensity planned.
+  function forecast(plan, c, H, GL) {
+    var lm = LIB.prediction.loadModel, ctl = H.ctl || 0, atl = H.atl || 0, pts = [[ctl, atl]];
+    var pl = 0, ph = 0; plan.weeks.forEach(function (w) { pl += w.load; ph += w.min / 60; });
+    var scale = H.tssPerH && pl > 0 ? H.tssPerH / (pl / ph) : 1;
+    plan.weeks.forEach(function (w) { DAYS.forEach(function (_, d) {
+      var l = w.items.filter(function (x) { return x.day === d; }).reduce(function (a, x) { return a + x.load; }, 0) * scale;
+      ctl += (l - ctl) / lm.fitnessDays; atl += (l - atl) / lm.fatigueDays; pts.push([ctl, atl]);
+    }); });
+    var end = pts[pts.length - 1], peak = Math.max.apply(null, pts.map(function (p) { return p[0]; })), start = pts[0][0], dCtl = peak - start, form = end[0] - end[1];
+    var items = []; plan.weeks.forEach(function (w) { items = items.concat(w.items); });
+    var hardShare = items.filter(function (it) { return HARD[it.s.type]; }).length / Math.max(1, items.length);
+    var rel = start > 5 ? dCtl / start : dCtl / 20, gain = Math.max(0.5, Math.min(8, rel * 10 + hardShare * 5)), spread = plan.weeks.length < 6 ? 0.5 : 0.3;
+    var lo2 = gain * (1 - spread), hi2 = gain * (1 + spread * 0.6), taper = plan.weeks[plan.weeks.length - 1].phase === 'taper' ? 1.5 : 0;
+    var conf = (plan.weeks.length >= 8 ? 0.6 : plan.weeks.length >= 4 ? 0.45 : 0.3) + (H.activeWeeks >= 20 ? 0.15 : H.activeWeeks >= 10 ? 0.05 : -0.1), ramp = 0;
+    for (var i = 7; i < pts.length; i += 7) ramp = Math.max(ramp, pts[i][0] - pts[i - 7][0]);
+    var F = { pts: pts, start: start, peak: peak, end: end, dCtl: dCtl, form: form, lo2: lo2, hi2: hi2, conf: conf, ramp: ramp, hours: ph / Math.max(1, plan.weeks.length),
+      hardWeek: items.filter(function (it) { return HARD[it.s.type]; }).length / Math.max(1, plan.weeks.length) };
+    // VO2 max usually moves less than threshold: about half the gain, from your watch's estimate.
+    if (H.vo2) F.vo2 = [H.vo2 * (1 + lo2 * 0.5 / 100), H.vo2 * (1 + hi2 * 0.5 / 100)];
+    var rg = GL.filter(function (g) { return g.kind === 'race'; })[0];
+    if (rg) { var d = describe(H, rg); if (d.nowS) F.race = { name: d.name.replace(/^Race: /, ''), now: d.nowS, fast: d.nowS / (1 + (hi2 + taper) / 100), slow: d.nowS / (1 + (lo2 + taper * 0.5) / 100), target: rg.target }; }
+    return F;
+  }
   function predPanel(c, H, GL) {
     var lm = LIB.prediction.loadModel, ctl = H.ctl || 0, atl = H.atl || 0, pts = [[ctl, atl]];
     var pl = 0, ph = 0; plan.weeks.forEach(function (w) { pl += w.load; ph += w.min / 60; });
@@ -762,6 +1043,7 @@
     if (on('Run') && H.thr) { var gr = goalOf(function (g) { return g.kind === 'faster' && g.disc === 'Run'; });
       k.push(kpi(pace(H.thr) + ' → ' + up(pace(H.thr / (1 + hi2 / 100)) + '–' + pace(H.thr / (1 + lo2 / 100))), 'Run threshold /km', '+' + lo2.toFixed(1) + ' to +' + hi2.toFixed(1) + '%' + (gr && gr.target ? ' · goal ' + gr.target : ''), conf)); }
     if (on('Bike') && H.ftp) k.push(kpi(H.ftp + ' → ' + up(Math.round(H.ftp * (1 + lo2 / 100)) + '–' + Math.round(H.ftp * (1 + hi2 / 100)) + ' W'), 'FTP', '+' + lo2.toFixed(1) + ' to +' + hi2.toFixed(1) + '%', conf));
+    if (H.vo2) k.push(kpi(Math.round(H.vo2) + ' → ' + up(Math.round(H.vo2 * (1 + lo2 * 0.5 / 100)) + '–' + Math.round(H.vo2 * (1 + hi2 * 0.5 / 100))), 'VO2 max', 'From your watch’s estimate; it usually moves less than race times', conf - 0.1));
     if (on('Swim') && H.css) k.push(kpi(pace(H.css) + ' → ' + up(pace(H.css / (1 + hi2 * 0.6 / 100)) + '–' + pace(H.css / (1 + lo2 * 0.6 / 100))), 'Swim CSS /100 m', 'Swimming usually responds less to a block than running and cycling', conf - 0.15));
     var rg = goalOf(function (g) { return g.kind === 'race'; });
     if (rg) {

@@ -174,8 +174,8 @@
    ],
    "minutes": 30,
    "load": 18,
-   "structure": "20–35 min very easy (Z1, conversational), flat route",
-   "purpose": "Blood flow and volume without adding fatigue",
+   "structure": "20–35 min very easy, at a chatty pace, on a flat route",
+   "purpose": "Gets blood moving to help you recover, without adding tiredness",
    "adapts": [
     "recovery"
    ],
@@ -195,8 +195,8 @@
    ],
    "minutes": 50,
    "load": 38,
-   "structure": "40–70 min easy (Z1, below LT1)",
-   "purpose": "The base of every week: capillaries, mitochondria and durability at low cost",
+   "structure": "40–70 min easy: you could hold a conversation",
+   "purpose": "The backbone of every week: builds your aerobic engine for little cost",
    "adapts": [
     "aerobic",
     "durability"
@@ -217,8 +217,8 @@
    ],
    "minutes": 50,
    "load": 42,
-   "structure": "40–50 min easy, then 6–8 × 20 s strides (fast, relaxed) with full walk-back recovery",
-   "purpose": "Keeps leg speed and running economy in the aerobic weeks",
+   "structure": "40–50 min easy, then 6–8 × 20 s strides (fast but relaxed), walking back between each",
+   "purpose": "Keeps your legs used to running fast during easy weeks",
    "adapts": [
     "aerobic",
     "economy"
@@ -238,8 +238,8 @@
    ],
    "minutes": 120,
    "load": 95,
-   "structure": "90–150 min steady (Z1–low Z2); fuel every 30–40 min on runs over 90 min",
-   "purpose": "Durability, fat oxidation and fatigue resistance late in races",
+   "structure": "90–150 min steady, still at a chatty pace; take on fuel every 30–40 min on runs over 90 min",
+   "purpose": "Builds endurance so you stay strong late in a race",
    "adapts": [
     "aerobic",
     "durability"
@@ -258,8 +258,8 @@
    ],
    "minutes": 120,
    "load": 115,
-   "structure": "90–120 min: first two-thirds easy, last 20–30 min building to marathon pace",
-   "purpose": "Teaches pace control on tired legs",
+   "structure": "90–120 min: the first two-thirds easy, then the last 20–30 min building to marathon pace",
+   "purpose": "Practises holding pace when your legs are tired",
    "adapts": [
     "durability",
     "specificity"
@@ -278,8 +278,8 @@
    ],
    "minutes": 55,
    "load": 70,
-   "structure": "15 min easy · 20 min at threshold pace (T, comfortably hard) · 10 min easy",
-   "purpose": "Raises the pace you can hold before lactate builds up",
+   "structure": "15 min easy · 20 min at threshold pace (comfortably hard: a pace you could hold for about an hour) · 10 min easy",
+   "purpose": "Raises the pace you can hold for a long time",
    "adapts": [
     "threshold"
    ],
@@ -297,8 +297,8 @@
    ],
    "minutes": 60,
    "load": 75,
-   "structure": "15 min easy · 5 × 1 mile (or 1.6 km) at T pace, 1 min rest · 10 min easy",
-   "purpose": "Threshold volume broken up so the pace stays honest",
+   "structure": "15 min easy · 5 × 1.6 km at threshold pace (comfortably hard), 1 min rest · 10 min easy",
+   "purpose": "Threshold running split into chunks so the pace stays steady",
    "adapts": [
     "threshold"
    ],
@@ -317,8 +317,8 @@
    ],
    "minutes": 70,
    "load": 80,
-   "structure": "15 min easy · 10 × 1000 m at lactate threshold (≈2–3 mmol/L, about half-marathon effort), 60 s rest · 10 min easy",
-   "purpose": "Large amount of threshold work while staying under the lactate turn point",
+   "structure": "15 min easy · 10 × 1 km at threshold pace (comfortably hard, about half-marathon effort: never a strain), 1 min rest · 10 min easy",
+   "purpose": "Lots of time at a strong pace while staying in control, so you recover quickly",
    "adapts": [
     "threshold",
     "aerobic"
@@ -337,8 +337,8 @@
    ],
    "minutes": 60,
    "load": 70,
-   "structure": "15 min easy · 20 × 400 m at threshold, 30 s rest · 10 min easy",
-   "purpose": "Short reps at controlled threshold; easier on legs than long reps",
+   "structure": "15 min easy · 20 × 400 m at threshold pace (comfortably hard), 30 s rest · 10 min easy",
+   "purpose": "Short reps at a controlled strong pace; easier on the legs than long reps",
    "adapts": [
     "threshold",
     "economy"
@@ -357,8 +357,8 @@
    ],
    "minutes": 60,
    "load": 70,
-   "structure": "15 min easy · 5 × 6 min at ≈2.5 mmol/L (low threshold), 1 min rest · 10 min easy",
-   "purpose": "The morning half of a double-threshold day, usable on its own",
+   "structure": "15 min easy · 5 × 6 min at a controlled threshold effort (slightly easier than comfortably hard), 1 min rest · 10 min easy",
+   "purpose": "Steady strong running you finish feeling you could do more",
    "adapts": [
     "threshold"
    ],
@@ -375,8 +375,8 @@
    ],
    "minutes": 130,
    "load": 150,
-   "structure": "AM: 5 × 6 min at ≈2.5 mmol/L, 1 min rest. PM: 10 × 1000 m at ≈3–3.5 mmol/L, 60 s rest. Easy warm-up and cool-down each",
-   "purpose": "Twice the threshold work in one day while keeping each session controlled. Only for experienced runners with high easy volume",
+   "structure": "Morning: 5 × 6 min at a controlled threshold effort, 1 min rest. Evening: 10 × 1 km at threshold pace (comfortably hard), 1 min rest. Easy warm-up and cool-down for each",
+   "purpose": "Twice the strong running in one day, each session kept in control. Only for experienced runners who already run a lot",
    "adapts": [
     "threshold",
     "aerobic"
@@ -394,8 +394,8 @@
    ],
    "minutes": 55,
    "load": 70,
-   "structure": "15 min easy · 20 × 200 m uphill at about 5K effort, jog-down recovery · 10 min easy",
-   "purpose": "The weekly harder session in the Norwegian model: power and VO2 with low impact",
+   "structure": "15 min easy · 20 × 200 m uphill at about 5K effort, jogging back down · 10 min easy",
+   "purpose": "The week’s harder session: power and top-end fitness with less pounding",
    "adapts": [
     "vo2max",
     "economy",
@@ -415,8 +415,8 @@
    ],
    "minutes": 65,
    "load": 85,
-   "structure": "15 min easy · 4 × 1600 m at I pace (≈3–5K race pace), 3–4 min jog · 10 min easy",
-   "purpose": "Maximum aerobic power. Daniels caps I-pace work at about 8% of weekly volume",
+   "structure": "15 min easy · 4 × 1.6 km at 5K pace (hard), 3–4 min jog · 10 min easy",
+   "purpose": "Raises your top-end aerobic fitness. Keep hard reps like these to a small part of the week",
    "adapts": [
     "vo2max"
    ],
@@ -434,8 +434,8 @@
    ],
    "minutes": 60,
    "load": 80,
-   "structure": "15 min easy · 5–6 × 1000 m at I pace, equal-time jog recovery · 10 min easy",
-   "purpose": "Same aim as the 1600s with shorter, more repeatable reps",
+   "structure": "15 min easy · 5–6 × 1 km at 5K pace (hard), jogging as long as each rep took · 10 min easy",
+   "purpose": "Same aim as the 1.6 km reps, with shorter reps that are easier to repeat",
    "adapts": [
     "vo2max"
    ],
@@ -453,8 +453,8 @@
    ],
    "minutes": 55,
    "load": 60,
-   "structure": "15 min easy · 2 × (800 + 2 × 400 + 4 × 200 m) at R pace (≈mile pace), full recovery · 10 min easy",
-   "purpose": "Speed and economy. Daniels keeps R work to about 5% of weekly volume",
+   "structure": "15 min easy · twice through 800 m + 2 × 400 m + 4 × 200 m at mile pace (fast), full recovery between · 10 min easy",
+   "purpose": "Speed and smooth, efficient running. Keep fast work like this to a small part of the week",
    "adapts": [
     "speed",
     "economy"
@@ -473,8 +473,8 @@
    ],
    "minutes": 55,
    "load": 70,
-   "structure": "15 min easy · 8–10 × 90 s uphill hard, jog down · 10 min easy",
-   "purpose": "Strength and VO2 with less impact than flat reps",
+   "structure": "15 min easy · 8–10 × 90 s uphill hard, jogging back down · 10 min easy",
+   "purpose": "Builds leg strength and fitness with less impact than fast flat reps",
    "adapts": [
     "vo2max",
     "strength"
@@ -493,8 +493,8 @@
    ],
    "minutes": 50,
    "load": 65,
-   "structure": "10 min easy · 20 × (1 min on at 10K effort / 1 min steady) · 10 min easy",
-   "purpose": "Unstructured quality that keeps a fast float",
+   "structure": "10 min easy · 20 × (1 min at 10K effort, then 1 min steady) · 10 min easy",
+   "purpose": "Mixed-pace running that keeps the “easy” minutes fairly quick",
    "adapts": [
     "vo2max",
     "threshold"
@@ -512,8 +512,8 @@
    ],
    "minutes": 60,
    "load": 80,
-   "structure": "15 min easy · 6 × 1000 m at goal 5K pace, 2 min jog · 10 min easy",
-   "purpose": "Rehearses goal pace for 5K racing",
+   "structure": "15 min easy · 6 × 1 km at your goal 5K pace, 2 min jog · 10 min easy",
+   "purpose": "Practises your goal 5K pace",
    "adapts": [
     "vo2max",
     "specificity"
@@ -531,8 +531,8 @@
    ],
    "minutes": 95,
    "load": 120,
-   "structure": "3 km easy · 3 × 5 km at goal half-marathon pace, 1 km float at ~marathon pace · 3 km easy",
-   "purpose": "Canova-style specific work: long reps at race pace with fast recoveries",
+   "structure": "3 km easy · 3 × 5 km at goal half-marathon pace, with 1 km at about marathon pace between · 3 km easy",
+   "purpose": "Long reps at race pace with fairly quick recoveries, to get used to race pace",
    "adapts": [
     "specificity",
     "threshold"
@@ -550,8 +550,8 @@
    ],
    "minutes": 100,
    "load": 115,
-   "structure": "20 min easy · 2 × 25 min at goal marathon pace, 5 min easy · 10 min easy",
-   "purpose": "Locks in race pace and fuelling at speed",
+   "structure": "20 min easy · 2 × 25 min at goal marathon pace, 5 min easy between · 10 min easy",
+   "purpose": "Locks in race pace, and practises fuelling while running at it",
    "adapts": [
     "specificity",
     "durability"
@@ -569,8 +569,8 @@
    ],
    "minutes": 120,
    "load": 150,
-   "structure": "3 km easy · 3 × 7 km at 103–105% of marathon pace, 1 km recovery at ≈98% of marathon pace · 3 km easy",
-   "purpose": "Classic specific session (Bordin before 1988 Olympic gold): faster than race pace with near-race-pace recoveries",
+   "structure": "3 km easy · 3 × 7 km a little faster than marathon pace, with 1 km just slower than marathon pace between · 3 km easy",
+   "purpose": "A classic marathon session: slightly faster than race pace, with recoveries that stay close to race pace",
    "adapts": [
     "specificity",
     "threshold",
@@ -589,8 +589,8 @@
    ],
    "minutes": 125,
    "load": 150,
-   "structure": "3 km easy · 4 × 6 km at 102–104% of marathon pace, 1 km float · 3 km easy",
-   "purpose": "Marathon-specific endurance at slightly above race pace",
+   "structure": "3 km easy · 4 × 6 km a little faster than marathon pace, 1 km steady between · 3 km easy",
+   "purpose": "Builds the endurance to hold marathon pace",
    "adapts": [
     "specificity",
     "durability"
@@ -608,8 +608,8 @@
    ],
    "minutes": 210,
    "load": 230,
-   "structure": "AM: 3 km easy · 10 km between half-marathon and marathon pace · 10 km slightly faster · 3 km easy. PM: 10 × 1 km around half-marathon pace, 1 min float. No quality for 5–7 days after",
-   "purpose": "A planned big day every 3–4 weeks (about 9, 6 and 3 weeks out) to load marathon-specific fatigue resistance",
+   "structure": "Morning: 3 km easy · 10 km between half-marathon and marathon pace · 10 km slightly faster · 3 km easy. Evening: 10 × 1 km at about half-marathon pace, 1 min steady between. No hard sessions for 5–7 days afterwards",
+   "purpose": "A planned big day every 3–4 weeks (about 9, 6 and 3 weeks before a marathon) to build race-specific endurance",
    "adapts": [
     "specificity",
     "durability"
@@ -629,8 +629,8 @@
    ],
    "minutes": 50,
    "load": 60,
-   "structure": "15 min easy · 30 min solo time trial (average HR of last 20 min ≈ threshold HR) · 10 min easy",
-   "purpose": "Updates threshold pace and HR so zones stay right",
+   "structure": "15 min easy · 30 min time trial on your own, as hard as you can hold evenly · 10 min easy",
+   "purpose": "Updates your threshold pace and heart rate so the training zones stay right",
    "adapts": [
     "threshold"
    ],
@@ -650,8 +650,8 @@
    ],
    "minutes": 45,
    "load": 22,
-   "structure": "30–60 min Z1, high cadence, no efforts",
-   "purpose": "Active recovery",
+   "structure": "30–60 min very easy, spinning a light gear, no efforts",
+   "purpose": "Helps you recover between harder days",
    "adapts": [
     "recovery"
    ],
@@ -671,8 +671,8 @@
    ],
    "minutes": 120,
    "load": 85,
-   "structure": "1.5–3 h Z2 (60–75% FTP), steady cadence",
-   "purpose": "Aerobic base and fat oxidation; most of the week's bike time",
+   "structure": "1.5–3 h steady at a chatty effort (60–75% of FTP), smooth pedalling",
+   "purpose": "Builds your aerobic base; most of the week’s riding",
    "adapts": [
     "aerobic",
     "durability"
@@ -692,8 +692,8 @@
    ],
    "minutes": 240,
    "load": 170,
-   "structure": "3.5–5 h Z2 with 60–90 g carbohydrate an hour",
-   "purpose": "Durability: holding power late in long events",
+   "structure": "3.5–5 h steady at a chatty effort, eating 60–90 g of carbohydrate an hour",
+   "purpose": "Builds endurance so you can keep pushing late in long events",
    "adapts": [
     "durability",
     "aerobic"
@@ -712,8 +712,8 @@
    ],
    "minutes": 90,
    "load": 70,
-   "structure": "90 min Z2 with 8 × 10 s seated max sprints, 5 min easy between",
-   "purpose": "Neuromuscular power with little fatigue",
+   "structure": "90 min steady with 8 × 10 s seated all-out sprints, 5 min easy between",
+   "purpose": "Keeps sprint power without making you tired",
    "adapts": [
     "speed"
    ],
@@ -731,8 +731,8 @@
    ],
    "minutes": 100,
    "load": 100,
-   "structure": "20 min easy · 2 × 30 min at 76–87% FTP, 5 min easy · 10 min easy",
-   "purpose": "Muscular endurance for long-course racing",
+   "structure": "20 min easy · 2 × 30 min at a firm, steady effort (76–87% of FTP), 5 min easy · 10 min easy",
+   "purpose": "Builds leg endurance for long races",
    "adapts": [
     "aerobic",
     "durability"
@@ -751,8 +751,8 @@
    ],
    "minutes": 90,
    "load": 95,
-   "structure": "15 min easy · 3 × 15 min at 88–94% FTP, 5 min easy · 10 min easy",
-   "purpose": "Threshold gains at manageable fatigue",
+   "structure": "15 min easy · 3 × 15 min at a hard but sustainable effort (88–94% of FTP), 5 min easy · 10 min easy",
+   "purpose": "Raises the power you can hold, without too much fatigue",
    "adapts": [
     "threshold"
    ],
@@ -769,8 +769,8 @@
    ],
    "minutes": 80,
    "load": 95,
-   "structure": "15 min easy · 2 × 20 min at 95–100% FTP, 5 min easy · 10 min easy",
-   "purpose": "Raises FTP directly",
+   "structure": "15 min easy · 2 × 20 min at threshold (95–100% of FTP: about your best one-hour effort), 5 min easy · 10 min easy",
+   "purpose": "Raises your FTP directly",
    "adapts": [
     "threshold"
    ],
@@ -788,8 +788,8 @@
    ],
    "minutes": 90,
    "load": 95,
-   "structure": "20 min easy · 5 × 10 min at low threshold (≈2–3 mmol/L, ~90–95% FTP), 2 min easy · 10 min easy",
-   "purpose": "Controlled threshold volume as used by the Norwegian triathlon team",
+   "structure": "20 min easy · 5 × 10 min at a controlled threshold effort (about 90–95% of FTP), 2 min easy · 10 min easy",
+   "purpose": "Lots of time at a strong effort while staying in control",
    "adapts": [
     "threshold",
     "aerobic"
@@ -808,8 +808,8 @@
    ],
    "minutes": 75,
    "load": 95,
-   "structure": "15 min easy · 3 × 9 min as (2 min at 95% FTP / 1 min at 105%) × 3, 5 min easy · 10 min easy",
-   "purpose": "Clearing lactate while holding near threshold: surges in races",
+   "structure": "15 min easy · 3 × 9 min alternating 2 min just under threshold (95% of FTP) and 1 min just over (105%), 5 min easy · 10 min easy",
+   "purpose": "Teaches you to recover while still riding hard, like after surges in a race",
    "adapts": [
     "threshold",
     "specificity"
@@ -827,8 +827,8 @@
    ],
    "minutes": 75,
    "load": 90,
-   "structure": "15 min easy · 4 × 8 min at the highest power you can hold for all four (≈105–110% FTP), 2 min easy · 10 min easy",
-   "purpose": "In Seiler's 2013 study, 4 × 8 gave larger gains than 4 × 4 or 4 × 16 in trained cyclists",
+   "structure": "15 min easy · 4 × 8 min at the highest power you can hold for all four (about 105–110% of FTP), 2 min easy · 10 min easy",
+   "purpose": "Raises top-end fitness. In a well-known study this beat shorter and longer intervals",
    "adapts": [
     "vo2max",
     "threshold"
@@ -846,8 +846,8 @@
    ],
    "minutes": 60,
    "load": 75,
-   "structure": "15 min easy · 4 × 4 min at 110–120% FTP, 3 min easy · 10 min easy",
-   "purpose": "Classic VO2max session",
+   "structure": "15 min easy · 4 × 4 min hard (110–120% of FTP), 3 min easy · 10 min easy",
+   "purpose": "A classic session for top-end aerobic fitness",
    "adapts": [
     "vo2max"
    ],
@@ -864,8 +864,8 @@
    ],
    "minutes": 70,
    "load": 85,
-   "structure": "15 min easy · 3 sets of 13 × (30 s hard / 15 s easy), 3 min between sets · 10 min easy",
-   "purpose": "Short intervals that keep you near VO2max longer than long reps; beat 4 × 5 min in elite cyclists",
+   "structure": "15 min easy · 3 sets of 13 × (30 s hard, 15 s easy), 3 min easy between sets · 10 min easy",
+   "purpose": "Short hard bursts that keep you working near your limit for longer than long reps",
    "adapts": [
     "vo2max"
    ],
@@ -882,8 +882,8 @@
    ],
    "minutes": 70,
    "load": 85,
-   "structure": "15 min easy · 5 × 5 min at 106–115% FTP, 2.5 min easy · 10 min easy",
-   "purpose": "Long-interval VO2 work (the comparison group in Rønnestad's studies)",
+   "structure": "15 min easy · 5 × 5 min hard (106–115% of FTP), 2.5 min easy · 10 min easy",
+   "purpose": "Long hard intervals for top-end aerobic fitness",
    "adapts": [
     "vo2max"
    ],
@@ -900,8 +900,8 @@
    ],
    "minutes": 75,
    "load": 75,
-   "structure": "20 min easy · 5 × 5 min at Z3, 50–60 rpm, 3 min easy · 10 min easy",
-   "purpose": "Muscular force on the bike in the base phase",
+   "structure": "20 min easy · 5 × 5 min at a firm effort in a big gear (50–60 rpm), 3 min easy · 10 min easy",
+   "purpose": "Builds leg strength on the bike",
    "adapts": [
     "strength",
     "durability"
@@ -919,8 +919,8 @@
    ],
    "minutes": 150,
    "load": 150,
-   "structure": "30 min easy · 3 × 30 min at 70.3 target power (≈80–85% FTP), 5 min easy · fuel as on race day",
-   "purpose": "Rehearses race power, position and fuelling",
+   "structure": "30 min easy · 3 × 30 min at your 70.3 race effort (about 80–85% of FTP), 5 min easy · eat and drink as on race day",
+   "purpose": "Rehearses race effort, riding position and fuelling",
    "adapts": [
     "specificity",
     "durability"
@@ -940,8 +940,8 @@
    ],
    "minutes": 60,
    "load": 75,
-   "structure": "20 min warm-up with 3 × 1 min hard · 5 min easy · 20 min all-out (FTP ≈ 95% of average) · 10 min easy",
-   "purpose": "Updates FTP and power zones",
+   "structure": "20 min warm-up with 3 × 1 min hard · 5 min easy · 20 min all-out (your FTP is about 95% of the average power) · 10 min easy",
+   "purpose": "Updates your FTP and power zones",
    "adapts": [
     "threshold"
    ],
@@ -961,8 +961,8 @@
    ],
    "minutes": 45,
    "load": 30,
-   "structure": "400 easy · 8 × 50 drill/swim · 6 × 100 steady with a focus (catch, rotation, breathing) · 200 easy",
-   "purpose": "Efficiency is the biggest lever in the water",
+   "structure": "400 m easy · 8 × 50 m drill then swim · 6 × 100 m steady, focusing on one thing (catch, body roll or breathing) · 200 m easy",
+   "purpose": "Better technique is the quickest way to swim faster",
    "adapts": [
     "skill",
     "recovery"
@@ -982,8 +982,8 @@
    ],
    "minutes": 60,
    "load": 50,
-   "structure": "400 easy · 3 × 800 steady (CSS + 8–10 s/100), 30 s rest · 200 easy",
-   "purpose": "Aerobic swim base",
+   "structure": "400 m easy · 3 × 800 m steady (a little slower than threshold pace), 30 s rest · 200 m easy",
+   "purpose": "Builds your swimming endurance",
    "adapts": [
     "aerobic"
    ],
@@ -1001,8 +1001,8 @@
    ],
    "minutes": 60,
    "load": 60,
-   "structure": "400 easy + drills · 3 × (100 + 200 + 300) at CSS pace, 10 s rest · 200 easy",
-   "purpose": "Swim Smooth's staple threshold set (≈1800 m for a 1:30/100 m swimmer)",
+   "structure": "400 m easy with drills · 3 × (100 + 200 + 300 m) at threshold pace (the fastest pace you can hold for a long swim), 10 s rest · 200 m easy",
+   "purpose": "A staple threshold set to raise your sustainable swim pace",
    "adapts": [
     "threshold"
    ],
@@ -1020,8 +1020,8 @@
    ],
    "minutes": 50,
    "load": 50,
-   "structure": "400 easy · 6–10 × 100 at CSS pace, 10–15 s rest (add one each week) · 200 easy",
-   "purpose": "USMS progression: build from 6 to 10 × 100 at CSS",
+   "structure": "400 m easy · 6–10 × 100 m at threshold pace, 10–15 s rest (add one each week) · 200 m easy",
+   "purpose": "Raises your sustainable swim pace, building from 6 to 10 reps",
    "adapts": [
     "threshold"
    ],
@@ -1039,8 +1039,8 @@
    ],
    "minutes": 60,
    "load": 65,
-   "structure": "400 easy · 4 × 500 at CSS pace, 45 s rest · 200 easy",
-   "purpose": "Long threshold reps for distance and open-water racing",
+   "structure": "400 m easy · 4 × 500 m at threshold pace, 45 s rest · 200 m easy",
+   "purpose": "Long threshold reps for distance and open-water races",
    "adapts": [
     "threshold",
     "durability"
@@ -1058,8 +1058,8 @@
    ],
    "minutes": 55,
    "load": 60,
-   "structure": "400 easy · 15 × 100 at CSS + 2 s, 5–10 s rest · 200 easy",
-   "purpose": "Race-pace rhythm for 1500–1900 m triathlon swims",
+   "structure": "400 m easy · 15 × 100 m just slower than threshold pace, 5–10 s rest · 200 m easy",
+   "purpose": "Practises race rhythm for triathlon swims of 1500–1900 m",
    "adapts": [
     "specificity",
     "threshold"
@@ -1077,8 +1077,8 @@
    ],
    "minutes": 75,
    "load": 80,
-   "structure": "600 warm-up · 3 sets of 8 × 100: set 1 at ≈85% of best 100 pace, set 2 at threshold (≈90%), set 3 at VO2 pace · 300 easy",
-   "purpose": "From an elite periodisation study: one set builds through all three intensities",
+   "structure": "600 m warm-up · 3 sets of 8 × 100 m: first set steady, second set at threshold pace, third set fast · 300 m easy",
+   "purpose": "One set that builds from steady to fast",
    "adapts": [
     "aerobic",
     "threshold",
@@ -1097,8 +1097,8 @@
    ],
    "minutes": 50,
    "load": 60,
-   "structure": "500 easy · 8 × 100 at CSS − 4–6 s, 30 s rest · 200 easy",
-   "purpose": "Top-end swim speed and VO2",
+   "structure": "500 m easy · 8 × 100 m fast (4–6 s per 100 m quicker than threshold pace), 30 s rest · 200 m easy",
+   "purpose": "Top-end swim speed and fitness",
    "adapts": [
     "vo2max"
    ],
@@ -1116,8 +1116,8 @@
    ],
    "minutes": 40,
    "load": 35,
-   "structure": "400 easy · 12 × 25 fast, 30 s rest · 300 easy",
-   "purpose": "Speed and stroke rate for starts and buoy turns",
+   "structure": "400 m easy · 12 × 25 m fast, 30 s rest · 300 m easy",
+   "purpose": "Speed for race starts and buoy turns",
    "adapts": [
     "speed"
    ],
@@ -1134,8 +1134,8 @@
    ],
    "minutes": 50,
    "load": 50,
-   "structure": "10 min easy · 30–40 min continuous at race effort, sighting every 6–8 strokes · 5 min easy",
-   "purpose": "Sighting, pacing and wetsuit feel",
+   "structure": "10 min easy · 30–40 min continuous at race effort, looking up to sight every 6–8 strokes · 5 min easy",
+   "purpose": "Practises sighting, pacing and swimming in a wetsuit",
    "adapts": [
     "specificity",
     "skill"
@@ -1155,8 +1155,8 @@
    ],
    "minutes": 45,
    "load": 45,
-   "structure": "400 easy · 400 m time trial · 10 min easy · 200 m time trial · 200 easy. CSS = 200 ÷ (T400 − T200)",
-   "purpose": "Sets the threshold pace all swim sessions use",
+   "structure": "400 m easy · 400 m flat out, timed · 10 min easy · 200 m flat out, timed · 200 m easy. The site works out your threshold pace from the two times",
+   "purpose": "Sets the threshold pace every swim session uses",
    "adapts": [
     "threshold"
    ],
@@ -1174,8 +1174,8 @@
    ],
    "minutes": 85,
    "load": 90,
-   "structure": "60 min bike with last 20 min at race effort · straight into 15–20 min run at race pace",
-   "purpose": "Running off the bike: the legs learn the switch",
+   "structure": "60 min bike with the last 20 min at race effort · straight into a 15–20 min run at race pace",
+   "purpose": "Running off the bike: your legs learn the switch",
    "adapts": [
     "specificity"
    ],
@@ -1192,8 +1192,8 @@
    ],
    "minutes": 180,
    "load": 190,
-   "structure": "2.5 h bike with 3 × 20 min at 70.3 power · 30 min run at 70.3 pace",
-   "purpose": "Race rehearsal for half distance, including fuelling",
+   "structure": "2.5 h bike with 3 × 20 min at 70.3 race effort · 30 min run at 70.3 race pace",
+   "purpose": "Half-distance race rehearsal, including fuelling",
    "adapts": [
     "specificity",
     "durability"
@@ -1211,8 +1211,8 @@
    ],
    "minutes": 70,
    "load": 85,
-   "structure": "15 min easy bike · 5 × (5 km bike at race effort + 1 km run at race pace) · 10 min easy",
-   "purpose": "Fast transitions and pace control on repeated changes",
+   "structure": "15 min easy bike · 5 × (5 km bike at race effort, then 1 km run at race pace) · 10 min easy",
+   "purpose": "Faster transitions and pacing through repeated changes",
    "adapts": [
     "specificity",
     "skill"
@@ -1230,8 +1230,8 @@
    ],
    "minutes": 150,
    "load": 160,
-   "structure": "AM swim: 20 × 100 at threshold, short rest. PM bike: 5 × 10 min at low threshold (≈2–3 mmol/L)",
-   "purpose": "The Norwegian team's Tuesday: two controlled threshold sessions in different sports",
+   "structure": "Morning swim: 20 × 100 m at threshold pace, short rests. Evening bike: 5 × 10 min at a controlled threshold effort",
+   "purpose": "Two controlled strong sessions in different sports on one day",
    "adapts": [
     "threshold"
    ],
@@ -1249,8 +1249,8 @@
    ],
    "minutes": 70,
    "load": 95,
-   "structure": "10 min warm-up · 8 × (1 km at race pace + 1 station at race weight, e.g. wall balls, lunges, sled) · 10 min easy",
-   "purpose": "Running well straight off a station, the skill that decides HYROX times",
+   "structure": "10 min warm-up · 8 × (1 km at race pace, then 1 station at race weight, such as wall balls, lunges or sled) · 10 min easy",
+   "purpose": "Running well straight off a station: the skill that decides HYROX times",
    "adapts": [
     "specificity",
     "durability"
@@ -1269,7 +1269,7 @@
    "minutes": 50,
    "load": 75,
    "structure": "4 × 1 km run + 4 stations in race order at race weight, timed",
-   "purpose": "Pacing practice and a fitness benchmark",
+   "purpose": "Pacing practice and a fitness check",
    "adapts": [
     "specificity"
    ],
@@ -1286,7 +1286,7 @@
    ],
    "minutes": 95,
    "load": 140,
-   "structure": "8 × 1 km + all 8 stations at race weight. Use once, 4–6 weeks out",
+   "structure": "8 × 1 km + all 8 stations at race weight. Use once, 4–6 weeks before the race",
    "purpose": "Full rehearsal: pacing, transitions and fuelling",
    "adapts": [
     "specificity",
@@ -1327,7 +1327,7 @@
    "minutes": 50,
    "load": 65,
    "structure": "10 min easy · 5 × (500 m SkiErg + 500 m row) at race pace, 2 min rest · 5 min easy",
-   "purpose": "Erg engine and pacing",
+   "purpose": "Fitness and pacing on the ski and rowing machines",
    "adapts": [
     "vo2max",
     "specificity"
@@ -1366,8 +1366,8 @@
    ],
    "minutes": 60,
    "load": 75,
-   "structure": "15 min easy · 4 × 2 km at threshold, 90 s rest · 10 min easy",
-   "purpose": "HYROX is an endurance race: threshold running carries the 8 km",
+   "structure": "15 min easy · 4 × 2 km at threshold pace (comfortably hard), 90 s rest · 10 min easy",
+   "purpose": "HYROX is an endurance race: strong steady running carries you through the 8 km",
    "adapts": [
     "threshold"
    ],
@@ -1385,8 +1385,8 @@
    ],
    "minutes": 50,
    "load": 35,
-   "structure": "Back squat or trap-bar deadlift 4 × 4–6 · Bulgarian split squat 3 × 6 each · calf raise 3 × 10 · core 10 min",
-   "purpose": "Heavy strength for running economy and injury resilience",
+   "structure": "Back squat or trap-bar deadlift 4 sets of 4–6 · Bulgarian split squat 3 sets of 6 each leg · calf raises 3 sets of 10 · core 10 min",
+   "purpose": "Heavy strength work makes running cheaper and helps prevent injury",
    "adapts": [
     "strength",
     "economy"
@@ -1404,8 +1404,8 @@
    ],
    "minutes": 30,
    "load": 25,
-   "structure": "Pogo jumps 3 × 20 · box jumps 4 × 5 · bounding 4 × 30 m · single-leg hops 3 × 8 each",
-   "purpose": "Stiffness and elastic return: faster for the same effort",
+   "structure": "Pogo jumps 3 × 20 · box jumps 4 × 5 · bounding 4 × 30 m · single-leg hops 3 × 8 each leg",
+   "purpose": "Springier legs: faster for the same effort",
    "adapts": [
     "economy",
     "speed"
@@ -1424,8 +1424,8 @@
    ],
    "minutes": 30,
    "load": 20,
-   "structure": "Squat 3 × 5 at moderate load · single-leg RDL 2 × 8 · core 8 min",
-   "purpose": "Keeps strength through the race phase without soreness",
+   "structure": "Squat 3 sets of 5 at a moderate weight · single-leg Romanian deadlift 2 sets of 8 · core 8 min",
+   "purpose": "Keeps your strength through race season without leaving you sore",
    "adapts": [
     "strength"
    ],
@@ -1445,8 +1445,8 @@
    ],
    "minutes": 25,
    "load": 8,
-   "structure": "Hip, ankle and thoracic mobility 15 min · dead bug, side plank, bird dog 10 min",
-   "purpose": "Recovery-day movement",
+   "structure": "Hip, ankle and upper-back mobility 15 min · dead bug, side plank, bird dog 10 min",
+   "purpose": "Gentle movement for a recovery day",
    "adapts": [
     "recovery"
    ],

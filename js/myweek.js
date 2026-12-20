@@ -44,6 +44,9 @@
 
     // --- Fitness and health ---
     root.appendChild(health(ctx, ws, we, planned));
+
+    // --- Training Assistant: the coming week of the block (js/assistant.js) ---
+    if (TP.assistant) { try { root.appendChild(TP.assistant.homeCard(ws)); } catch (e) { console.error(e); } }
   };
 
   // Typical training stress per hour in each sport (last 4 months), to estimate planned load.
