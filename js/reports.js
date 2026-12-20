@@ -56,9 +56,27 @@
   function niceStep(max) { var raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p; return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p; }
 
   // --- Page ---
+  // Three tabs: the season (below), block reviews, and the Training Assistant (js/assistant.js).
+  var RTABS = ['Season', 'Block reviews', 'Training Assistant'];
   TP.renderReports = function (root) {
     root.appendChild(h('div', { class: 'page-head' }, h('h2', null, 'Training block reports'),
-      h('p', { class: 'muted' }, 'Your season at a glance. Open a block for its weekly plan and sport mix, or download it as a PDF.')));
+      h('p', { class: 'muted' }, 'Your season, your past blocks, and suggestions for what to do next.')));
+    if (RTABS.indexOf(TP.view.rtab) < 0) TP.view.rtab = 'Season';
+    root.appendChild(TP.chips(RTABS.map(function (t) { return { value: t, label: t }; }), TP.view.rtab, function (v) { TP.view.rtab = v; TP.render(); }, 'tabs tabs-scroll'));
+    var body = h('div'); root.appendChild(body);
+    try {
+      if (TP.view.rtab === 'Training Assistant') TP.assistant.render(body);
+      else if (TP.view.rtab === 'Block reviews') reviewsTab(body);
+      else seasonTab(body);
+    } catch (e) { console.error(e); body.appendChild(h('div', { class: 'panel' }, 'Something went wrong drawing this page: ' + e.message)); }
+  };
+  function reviewsTab(root) {
+    var G = TP.garmin;
+    if (G && !G.loaded) root.appendChild(h('p', { class: 'muted' }, 'Loading…'));
+    else if (G && G.acts.length && G.consentKnown() && !G.consented()) root.appendChild(G.consentPanel());
+    else TP.blocks.render(root);
+  }
+  function seasonTab(root) {
     var ids = Object.keys(TP.state.events).sort(function (a, b) { return TP.state.events[a].race_date < TP.state.events[b].race_date ? -1 : 1; });
     if (!ids.length) {
       root.appendChild(h('div', { class: 'empty' }, TP.icon('calendar', 'width:32px;height:32px'), h('h3', null, 'No events yet'),

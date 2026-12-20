@@ -227,6 +227,7 @@
     return 'Other';
   }
   G.disciplineFor = disciplineFor;
+  G.consentPanel = function () { return consentPanel(); };
   function num(x) { var v = parseFloat(x); return isFinite(v) ? v : null; }
   function summary(a) {
     var type = (a.activityType && a.activityType.typeKey) || '', start = String(a.startTimeLocal || a.startTimeGMT || '');
